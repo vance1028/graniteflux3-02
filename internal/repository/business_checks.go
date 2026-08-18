@@ -37,8 +37,7 @@ func (t *transaction) ValidateResultTarget(ctx context.Context, sampleID, batchI
 
 func validateResultTarget(ctx context.Context, q sqler, sampleID, batchID string) error {
 	var sampleStatus, batchStatus string
-	query := `SELECT s.status,b.status FROM samples s CROSS JOIN test_batches b WHERE s.id=$1 AND b.id=$2`
-	err := q.QueryRow(ctx, query, sampleID, batchID).Scan(&sampleStatus, &batchStatus)
+	err := q.QueryRow(ctx, `SELECT s.status,b.status FROM test_batch_samples bs JOIN samples s ON s.id=bs.sample_id JOIN test_batches b ON b.id=bs.batch_id WHERE bs.sample_id=$1 AND bs.batch_id=$2`, sampleID, batchID).Scan(&sampleStatus, &batchStatus)
 	if err == pgx.ErrNoRows {
 		return fmt.Errorf("sample is not attached to batch: %w", domain.ErrConflict)
 	}

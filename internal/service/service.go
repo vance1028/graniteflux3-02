@@ -228,9 +228,6 @@ func (s *Service) SubmitResult(ctx context.Context, meta RequestMeta, in reposit
 		if !ok {
 			return fmt.Errorf("result target repository unavailable")
 		}
-		if _, err := tx.GetSample(ctx, in.SampleID); err != nil {
-			return err
-		}
 		if err := target.ValidateResultTarget(ctx, in.SampleID, in.BatchID); err != nil {
 			return err
 		}
